@@ -479,7 +479,7 @@ function pageHtml() {
     'if(typeof m==="string"){try{m=JSON.parse(m);}catch(x){m={text:m};}}',
     "if(!m||!m.text)return;",
     'var row=document.createElement("div");row.textContent=m.text;log.insertBefore(row,log.firstChild);',
-    'if(armed&&m.type==="say")speak(m.text,m.lang);});',
+    "if(armed&&m.type==='say'){st.textContent='Mensaje recibido: '+m.text;speak(m.text,m.lang);}});",
     "})();</script></body></html>",
   ].join("\n");
 }

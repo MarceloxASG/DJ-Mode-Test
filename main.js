@@ -161,23 +161,69 @@ function chatEvery() {
 }
 
 // The song playing is known: its Deezer id, its BPM, and the songs that may follow it.
-function load(track) {
-  debug("Evento recibido. ID: " + String(track.id || "SIN ID"));
-  debug("ISRC: " + String(track.isrc || "SIN ISRC"));
 
+function load(track) {
   var deadline = Date.now() + 2300;
   var detail = null;
   var id = String(track.id || "");
-  if (id.indexOf("deezer.") === 0)
+
+  // 1. Buscar por ID de Deezer
+  if (id.indexOf("deezer.") === 0) {
     detail = get(DEEZER + "/track/" + id.slice(7));
-  else if (track.isrc) detail = get(DEEZER + "/track/isrc:" + track.isrc);
+  }
+
+  // 2. Buscar por ISRC
+  if (!detail && track.isrc) {
+    detail = get(DEEZER + "/track/isrc:" + track.isrc);
+  }
+
+  // 3. Búsqueda alternativa por título y artista
   if (!detail || !detail.id) {
-    debug("ERROR: Deezer no pudo identificar esta canción.");
+    var title = String(track.title || "");
+    var artist = String(
+      track.artist || (track.artists && track.artists[0]) || "",
+    );
+
+    if (title && artist) {
+      debug("Buscando en Deezer: " + title + " - " + artist);
+
+      var query = 'track:"' + title + '" artist:"' + artist + '"';
+      var results = get(DEEZER + "/search?q=" + encodeURIComponent(query));
+
+      if (results && results.data && results.data.length) {
+        var found = null;
+
+        for (var i = 0; i < results.data.length; i++) {
+          var candidate = results.data[i];
+          var candidateArtist = String(
+            (candidate.artist && candidate.artist.name) || "",
+          ).toLowerCase();
+
+          if (candidateArtist === artist.toLowerCase()) {
+            found = candidate;
+            break;
+          }
+        }
+
+        if (!found) found = results.data[0];
+
+        debug("Coincidencia Deezer: " + found.title);
+
+        detail = get(DEEZER + "/track/" + found.id);
+      } else {
+        debug("Deezer no encontró resultados.");
+      }
+    }
+  }
+
+  if (!detail || !detail.id) {
+    debug("ERROR: No se pudo identificar esta canción.");
     myspoti.storage.remove("cur");
     myspoti.storage.remove("cand");
     refresh();
     return;
   }
+
   debug("Canción identificada: " + detail.title);
   debug("Artista: " + ((detail.artist && detail.artist.name) || "Desconocido"));
   debug("BPM: " + (Number(detail.bpm) || "No disponible"));

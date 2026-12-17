@@ -307,6 +307,14 @@ function section() {
 }
 
 // ── The DJ talks ──
+function debug(text) {
+  try {
+    myspoti.page.post({
+      type: "debug",
+      text: "[DEBUG] " + text,
+    });
+  } catch (e) {}
+}
 
 // Says [text]: a short message on screen, and to the DJ page, which reads it aloud if it is open.
 function say(text) {

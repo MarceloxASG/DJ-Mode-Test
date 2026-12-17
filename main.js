@@ -307,6 +307,9 @@ function fill(deadline) {
     return bpms[c.id] === undefined;
   });
   if (!missing.length) return false;
+  try {
+    myspoti.page.post({ type: "prepareVoice" });
+  } catch (e) {}
   var changed = false;
   for (var i = 0; i < missing.length && Date.now() < deadline; i += 4) {
     var batch = missing.slice(i, i + 4);
@@ -479,6 +482,7 @@ function pageHtml() {
     "b.onclick=function(){armed=true;st.textContent=S.on;var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es&q=Hola%20DJ');a.volume=1;a.play().then(function(){st.textContent='Audio de prueba funcionando';}).catch(function(e){st.textContent='ERROR: '+String(e);});};",
     'window.addEventListener("message",function(e){var m=e.data;',
     'if(typeof m==="string"){try{m=JSON.parse(m);}catch(x){m={text:m};}}',
+    'if(m&&m.type==="prepareVoice"){if(!armed)b.click();return;}',
     "if(!m||!m.text)return;",
     'var row=document.createElement("div");row.textContent=m.text;log.insertBefore(row,log.firstChild);',
     "if(armed&&m.type==='say'){st.textContent='Mensaje recibido: '+m.text;speak(m.text,m.lang);}});",

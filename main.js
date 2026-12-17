@@ -2,7 +2,7 @@
 // Tempos and album facts come from Deezer's public API. The extension API cannot edit the
 // queue or play sound, so: the suggestions are a list on Home / song details (a tap plays),
 // the comments are short on-screen messages, and the voice is the extension's own page,
-// which reads them aloud using an online TTS audio source while it is open.
+// which reads them aloud with the phone's speech synthesis while it is open.
 var DEEZER = "https://api.deezer.com";
 var MAX_CANDIDATES = 50;
 var SHOWN = 12;
@@ -162,6 +162,9 @@ function chatEvery() {
 
 // The song playing is known: its Deezer id, its BPM, and the songs that may follow it.
 function load(track) {
+  debug("Evento recibido. ID: " + String(track.id || "SIN ID"));
+  debug("ISRC: " + String(track.isrc || "SIN ISRC"));
+
   var deadline = Date.now() + 2300;
   var detail = null;
   var id = String(track.id || "");
@@ -169,11 +172,15 @@ function load(track) {
     detail = get(DEEZER + "/track/" + id.slice(7));
   else if (track.isrc) detail = get(DEEZER + "/track/isrc:" + track.isrc);
   if (!detail || !detail.id) {
+    debug("ERROR: Deezer no pudo identificar esta canción.");
     myspoti.storage.remove("cur");
     myspoti.storage.remove("cand");
     refresh();
     return;
   }
+  debug("Canción identificada: " + detail.title);
+  debug("Artista: " + ((detail.artist && detail.artist.name) || "Desconocido"));
+  debug("BPM: " + (Number(detail.bpm) || "No disponible"));
 
   var curId = String(detail.id);
   var bpm = Number(detail.bpm) || 0;
@@ -313,6 +320,14 @@ function say(text) {
       myspoti.page.post({ type: "say", text: text, lang: T().page.lang });
     } catch (e) {}
   }
+  function debug(text) {
+    try {
+      myspoti.page.post({
+        type: "debug",
+        text: "[DEBUG] " + text,
+      });
+    } catch (e) {}
+  }
 }
 
 // The comment for the song that just started: who it is, a fact, and what could follow it.
@@ -364,22 +379,22 @@ function pageHtml() {
     "h1{font-size:28px;margin:0 0 8px}p{color:#b8b8c4;line-height:1.4}",
     "button{background:#ff4d86;color:#fff;border:0;border-radius:24px;padding:14px 24px;font-size:16px;font-weight:600}",
     "#log{margin-top:20px}#log div{padding:10px 0;border-top:1px solid #26262e}</style></head><body>",
-    '<h1 id="t"></h1><p id="d"></p><button id="b"></button><p id="s"></p><div id="log"></div><audio id="player" preload="none"></audio>',
+    '<h1 id="t"></h1><p id="d"></p><button id="b"></button><p id="s"></p><div id="log"></div>',
     "<script>(function(){",
     "var S=" + JSON.stringify(s) + ";",
-    "var armed=false,queue=[],busy=false;",
-    'var t=document.getElementById("t"),d=document.getElementById("d"),b=document.getElementById("b"),st=document.getElementById("s"),log=document.getElementById("log"),player=document.getElementById("player");',
+    'var hasSpeech=typeof window.speechSynthesis!=="undefined";',
+    'var hasUtterance=typeof window.SpeechSynthesisUtterance!=="undefined";',
+    "var ok=hasSpeech&&hasUtterance,armed=false;",
+    'var t=document.getElementById("t"),d=document.getElementById("d"),b=document.getElementById("b"),st=document.getElementById("s"),log=document.getElementById("log");',
     "t.textContent=S.title;d.textContent=S.desc;b.textContent=S.activate;",
-    'function chunks(text){var out=[];text=String(text||"").trim();while(text.length>180){var cut=text.lastIndexOf(" ",180);if(cut<80)cut=180;out.push(text.slice(0,cut));text=text.slice(cut).trim();}if(text)out.push(text);return out;}',
-    'function playNext(){if(busy||!queue.length)return;busy=true;var item=queue.shift();var language=(item.lang||S.lang||"es").toLowerCase().split("-")[0];var url="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(language)+"&q="+encodeURIComponent(item.text);player.src=url;var result=player.play();if(result&&result.catch)result.catch(function(err){busy=false;st.textContent="No se pudo reproducir el audio TTS: "+String(err);});}',
-    'player.onended=function(){busy=false;playNext();};player.onerror=function(){busy=false;st.textContent="Error al cargar la voz. Comprueba el permiso de red y la conexión.";playNext();};',
-    'function speak(text,lang){chunks(text).forEach(function(part){queue.push({text:part,lang:lang});});playNext();}',
-    'b.onclick=function(){armed=true;st.textContent="Probando voz...";speak(S.hello,S.lang);b.style.display="none";};',
+    'if(!ok){st.textContent=S.nosupport+" | speechSynthesis: "+hasSpeech+" | SpeechSynthesisUtterance: "+hasUtterance;b.style.display="none";}',
+    "function speak(text,lang){try{var u=new SpeechSynthesisUtterance(text);u.lang=lang||S.lang;speechSynthesis.speak(u);}catch(e){}}",
+    'b.onclick=function(){armed=true;speak(S.hello,S.lang);st.textContent=S.on;b.style.display="none";};',
     'window.addEventListener("message",function(e){var m=e.data;',
     'if(typeof m==="string"){try{m=JSON.parse(m);}catch(x){m={text:m};}}',
     "if(!m||!m.text)return;",
     'var row=document.createElement("div");row.textContent=m.text;log.insertBefore(row,log.firstChild);',
-    "if(armed)speak(m.text,m.lang);});",
+    'if(armed&&m.type==="say")speak(m.text,m.lang);});',
     "})();</script></body></html>",
   ].join("\n");
 }
@@ -395,6 +410,7 @@ myspoti.provide("page", function () {
 });
 
 myspoti.on("track", function (track) {
+  debug("EVENTO TRACK ACTIVADO");
   load(track);
 });
 myspoti.on("playback", function (e) {

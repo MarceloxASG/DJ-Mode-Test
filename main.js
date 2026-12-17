@@ -465,7 +465,7 @@ function pageHtml() {
     'if(!ok){st.textContent = "Sistema de voz listo."; b.style.display = "inline-block";}',
     "var audioQueue=[],playing=false;",
     "function speak(text,lang){audioQueue.push({text:text,lang:lang||S.lang});playNext();}",
-    "function playNext(){if(playing||!audioQueue.length)return;playing=true;var item=audioQueue.shift();var language=item.lang.indexOf('en')===0?'en':'es';var url='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+language+'&q='+encodeURIComponent(item.text);var audio=new Audio(url);audio.volume=1.0;audio.onended=function(){playing=false;playNext();};audio.onerror=function(){playing=false;st.textContent='Error al cargar el audio de voz.';playNext();};audio.play().catch(function(){playing=false;st.textContent='El WebView bloqueó el audio.';});}",
+    "function playNext(){if(playing||!audioQueue.length)return;playing=true;var item=audioQueue.shift();var language=item.lang.indexOf('en')===0?'en':'es';var url='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+language+'&q='+encodeURIComponent(item.text);var audio=new Audio(url);audio.onended=function(){playing=false;playNext();};audio.onerror=function(){playing=false;st.textContent='Error al cargar el audio de voz.';playNext();};audio.play().catch(function(){playing=false;st.textContent='El WebView bloqueó el audio.';});}",
     "b.onclick=function(){armed=true;speak(S.hello,S.lang);st.textContent=S.on;};",
     'window.addEventListener("message",function(e){var m=e.data;',
     'if(typeof m==="string"){try{m=JSON.parse(m);}catch(x){m={text:m};}}',

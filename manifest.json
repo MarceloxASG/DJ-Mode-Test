@@ -8,13 +8,7 @@
   "description": "A DJ that comments on what plays, suggests the next songs at a matching BPM and can read its comments aloud. Tempos come from Deezer.",
   "main": "main.js",
   "category": "discovery",
-  "tags": [
-    "dj",
-    "bpm",
-    "tempo",
-    "mix",
-    "voice"
-  ],
+  "tags": ["dj", "bpm", "tempo", "mix", "voice"],
   "changelog": "The DJ now talks: short comments between songs (on screen, and aloud from its page) with the next suggestion.",
   "actions": [
     {
@@ -27,11 +21,8 @@
     },
     {
       "name": "network",
-      "hosts": [
-        "api.deezer.com",
-        "translate.google.com"
-      ],
-      "why": "Asks Deezer for each song's BPM and album, and loads the online text-to-speech audio"
+      "hosts": ["api.deezer.com", "translate.google.com"],
+      "why": "Gets BPM and loads voice audio"
     },
     {
       "name": "home.sections",
@@ -47,7 +38,7 @@
     },
     {
       "name": "webview.page",
-      "why": "A page that plays the DJ's comments aloud using online text-to-speech audio"
+      "why": "Plays the DJ's comments aloud"
     },
     {
       "name": "settings.page",
@@ -59,11 +50,7 @@
       "key": "chatty",
       "type": "choice",
       "label": "How often the DJ talks",
-      "options": [
-        "Every song",
-        "Every 3 songs",
-        "Every 5 songs"
-      ],
+      "options": ["Every song", "Every 3 songs", "Every 5 songs"],
       "default": "Every 3 songs"
     },
     {
@@ -76,7 +63,7 @@
       "key": "voice",
       "type": "toggle",
       "label": "Read comments aloud",
-      "description": "Needs the DJ page open (Extensions > DJ Mode > Open its page) and one tap on Activate voice.",
+      "description": "Needs the DJ page open and one tap on Activate voice.",
       "default": true
     },
     {
@@ -90,11 +77,7 @@
       "type": "choice",
       "label": "BPM range",
       "description": "How far a song's tempo may be from the one playing.",
-      "options": [
-        "Tight (±4%)",
-        "Normal (±8%)",
-        "Wide (±12%)"
-      ],
+      "options": ["Tight (±4%)", "Normal (±8%)", "Wide (±12%)"],
       "default": "Normal (±8%)"
     },
     {
@@ -108,33 +91,29 @@
   "translations": {
     "es": {
       "name": "Modo DJ",
-      "description": "Un DJ que comenta lo que suena, sugiere las siguientes canciones con BPM compatible y puede leer sus comentarios en voz alta. Los tempos vienen de Deezer.",
-      "changelog": "Ahora el DJ habla: comentarios cortos entre canciones (en pantalla y en voz alta desde su página) con la siguiente sugerencia.",
+      "description": "Un DJ que comenta lo que suena, sugiere canciones con BPM compatible y puede leer sus comentarios en voz alta.",
+      "changelog": "Ahora el DJ habla: comentarios cortos entre canciones.",
       "actions": {
         "playback.events": "Ve qué canción suena para buscar otras de tempo parecido",
         "storage": "Guarda los tempos que ya consultó",
-        "network": "Le pide a Deezer el BPM y el álbum de cada canción, y carga el audio de voz en línea",
+        "network": "Consulta BPM y carga audio de voz en línea",
         "home.sections": "Muestra la lista DJ en Inicio",
         "trackinfo.provide": "Muestra la lista DJ bajo los detalles de la canción",
         "notify": "Muestra los comentarios cortos del DJ entre canciones",
-        "webview.page": "Una página que reproduce en voz alta los comentarios del DJ mediante texto a voz en línea",
-        "settings.page": "Cada cuánto habla el DJ, rango de BPM, voz"
+        "webview.page": "Reproduce los comentarios del DJ en voz alta",
+        "settings.page": "Cada cuánto habla el DJ, rango de BPM y voz"
       },
       "settings": {
         "chatty": {
           "label": "Cada cuánto habla el DJ",
-          "options": [
-            "Cada canción",
-            "Cada 3 canciones",
-            "Cada 5 canciones"
-          ]
+          "options": ["Cada canción", "Cada 3 canciones", "Cada 5 canciones"]
         },
         "toasts": {
           "label": "Mostrar comentarios en pantalla"
         },
         "voice": {
           "label": "Leer los comentarios en voz alta",
-          "description": "Necesita la página del DJ abierta (Extensiones > Modo DJ > Abrir su página) y un toque en Activar voz."
+          "description": "Necesita la página del DJ abierta y un toque en Activar voz."
         },
         "name": {
           "label": "Nombre del DJ"
@@ -142,11 +121,7 @@
         "range": {
           "label": "Rango de BPM",
           "description": "Cuánto puede alejarse el tempo de la canción que suena.",
-          "options": [
-            "Estricto (±4%)",
-            "Normal (±8%)",
-            "Amplio (±12%)"
-          ]
+          "options": ["Estricto (±4%)", "Normal (±8%)", "Amplio (±12%)"]
         },
         "half": {
           "label": "Medio y doble tiempo",

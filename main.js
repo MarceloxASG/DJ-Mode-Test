@@ -93,10 +93,30 @@ function clean(j) {
 
 function get(url) {
   try {
-    var r = myspoti.http.get(url, { timeout: 4000 });
-    if (!r.ok) return null;
-    return clean(r.json());
+    var r = myspoti.http.get(url, { timeout: 8000 });
+
+    debug("HTTP OK: " + String(r.ok));
+    debug("HTTP STATUS: " + String(r.status));
+
+    if (!r.ok) {
+      debug("ERROR HTTP al consultar Deezer.");
+      return null;
+    }
+
+    var data = r.json();
+
+    if (data && data.error) {
+      debug("ERROR DEEZER: " + JSON.stringify(data.error));
+      return null;
+    }
+
+    if (data && data.data) {
+      debug("RESULTADOS DEEZER: " + data.data.length);
+    }
+
+    return data;
   } catch (e) {
+    debug("EXCEPCIÓN HTTP: " + String(e));
     return null;
   }
 }

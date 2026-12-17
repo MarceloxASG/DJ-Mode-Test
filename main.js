@@ -419,6 +419,31 @@ myspoti.provide("page", function () {
 
 myspoti.on("track", function (track) {
   debug("EVENTO TRACK ACTIVADO");
+
+  try {
+    var keys = Object.keys(track || {});
+
+    debug("PROPIEDADES ENCONTRADAS: " + keys.length);
+
+    keys.forEach(function (key) {
+      var value = track[key];
+
+      try {
+        if (typeof value === "object") {
+          value = JSON.stringify(value);
+        } else {
+          value = String(value);
+        }
+      } catch (e) {
+        value = "[No se pudo leer]";
+      }
+
+      debug(key + ": " + value);
+    });
+  } catch (e) {
+    debug("ERROR AL LEER TRACK: " + String(e));
+  }
+
   load(track);
 });
 myspoti.on("playback", function (e) {

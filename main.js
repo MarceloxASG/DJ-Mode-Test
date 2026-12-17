@@ -177,41 +177,42 @@ function load(track) {
     detail = get(DEEZER + "/track/isrc:" + track.isrc);
   }
 
-  // 3. Búsqueda alternativa por título y artista
+  // 3. Búsqueda flexible por título y artistas
   if (!detail || !detail.id) {
     var title = String(track.title || "");
-    var artist = String(
-      track.artist || (track.artists && track.artists[0]) || "",
-    );
+    var artists = track.artists || [track.artist || ""];
+    var artist = artists.join(" ");
 
-    if (title && artist) {
-      debug("Buscando en Deezer: " + title + " - " + artist);
+    if (title) {
+      var query = title + " " + artist;
 
-      var query = 'track:"' + title + '" artist:"' + artist + '"';
+      debug("Consulta Deezer: " + query);
+
       var results = get(DEEZER + "/search?q=" + encodeURIComponent(query));
 
-      if (results && results.data && results.data.length) {
-        var found = null;
+      if (results && results.data && results.data.length > 0) {
+        debug("Resultados encontrados: " + results.data.length);
 
-        for (var i = 0; i < results.data.length; i++) {
-          var candidate = results.data[i];
-          var candidateArtist = String(
-            (candidate.artist && candidate.artist.name) || "",
-          ).toLowerCase();
-
-          if (candidateArtist === artist.toLowerCase()) {
-            found = candidate;
-            break;
-          }
+        for (var i = 0; i < Math.min(results.data.length, 5); i++) {
+          var item = results.data[i];
+          debug(
+            "Resultado " +
+              (i + 1) +
+              ": " +
+              item.title +
+              " - " +
+              ((item.artist && item.artist.name) || "Desconocido"),
+          );
         }
 
-        if (!found) found = results.data[0];
+        // Elegir el primer resultado como prueba
+        var found = results.data[0];
 
-        debug("Coincidencia Deezer: " + found.title);
+        debug("Seleccionado: " + found.title);
 
         detail = get(DEEZER + "/track/" + found.id);
       } else {
-        debug("Deezer no encontró resultados.");
+        debug("Búsqueda vacía o respuesta inválida de Deezer.");
       }
     }
   }
